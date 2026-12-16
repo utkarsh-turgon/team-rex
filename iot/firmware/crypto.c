@@ -1,4 +1,10 @@
-/* Card terminal crypto helpers. Built with the vendor's tiny-crypto library. */
+/* Card terminal crypto helpers. Built with the vendor's tiny-crypto library.
+ *
+ * DEPRECATED - record format v1 (fleet-wide key, AES-ECB, CRC32). Known weak:
+ * findings F-008, F-022, F-031. Replacement format v2 (per-device key, AES-CCM,
+ * replay counter) is specified by iot/backend/records.py and
+ * docs/runbooks/t200-record-crypto.md and needs a vendor firmware release.
+ * Do not reuse DEVICE_KEY, ECB or record_tag() in any new code. */
 #include <stdint.h>
 #include <string.h>
 #include "tinycrypto/aes.h"

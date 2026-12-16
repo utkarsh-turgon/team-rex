@@ -20,3 +20,10 @@ updates:
   ota_supported: true
   ota_image_signing: ECDSA P-256
   bootloader_updatable: false
+
+# Remediation status (pq-migration branch). See docs/runbooks/.
+migration:
+  record_crypto:              # F-008, F-022, F-031 - deferred (vendor firmware + key injection)
+    target: "v2: per-device AES-128 key (HKDF from HSM BDK), AES-CCM-8, replay counter"
+    backend_ready: iot/backend/records.py
+    runbook: docs/runbooks/t200-record-crypto.md

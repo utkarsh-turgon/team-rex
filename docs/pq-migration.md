@@ -95,3 +95,10 @@ AES-256 is already quantum-safe at the 128-bit level (Grover), so no PQ change n
   keyring from `ACMEPAY_SESSION_KEYS` (key ids, verify-only previous keys).
 * Versioned envelope (`v`, `alg`, `kid`); legacy SHA-1 tokens are rejected - all
   existing sessions are invalidated once on deploy (intended: the old secret is public).
+
+## FIX-007 - T200 record crypto (DEFERRED)
+
+Fleet-wide AES-128-ECB key + CRC32 in non-upgradeable terminal firmware; needs
+vendor firmware + per-device key injection. Backend v2 format (HKDF per-device
+keys, AES-CCM, replay counter) prepared in `iot/backend/records.py`; runbook in
+`docs/runbooks/t200-record-crypto.md`.
