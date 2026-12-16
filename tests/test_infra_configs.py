@@ -31,3 +31,25 @@ class IpsecTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _directive(text, name):
+    m = re.search(rf"^\s*{name}\s+([^;]+);", text, re.M)
+    return m.group(1).split() if m else []
+
+
+class NginxPublicTests(unittest.TestCase):
+    def setUp(self):
+        self.conf = (INFRA / "nginx-public.conf").read_text()
+
+    def test_only_tls12_and_tls13(self):
+        self.assertEqual(set(_directive(self.conf, "ssl_protocols")), {"TLSv1.2", "TLSv1.3"})
+
+    def test_only_ecdhe_aead_ciphers(self):
+        for suite in _directive(self.conf, "ssl_ciphers")[0].split(":"):
+            self.assertTrue(suite.startswith("ECDHE-"), suite)
+            self.assertRegex(suite, r"GCM|CHACHA20-POLY1305")
+
+    def test_hybrid_pq_group_and_no_weak_dh(self):
+        self.assertEqual(_directive(self.conf, "ssl_ecdh_curve")[0].split(":")[0], "X25519MLKEM768")
+        self.assertNotIn("ssl_dhparam", self.conf)
