@@ -47,3 +47,14 @@ that **cannot be completed inside this repository** (human / external follow-ups
   `RELEASE_ALLOW_LEGACY_V1=1` for auditing archived releases.
 * Follow-up: ship a client/agent update (signed with the *old* key before it is
   retired) that pins the new public keys; move signing into CI with HSM/KMS keys.
+
+## FIX-003 - Password hashing
+
+* New signups and admin accounts: salted scrypt N=2^17, r=8, p=1 with parameters
+  embedded in the hash (`scrypt$v2$17$8$1$salt$dk`).
+* MD5 / SHA-1 / old scrypt(N=2^14) hashes are verify-only; `verify_and_upgrade()`
+  returns a replacement hash on successful login (transparent rehash).
+* `wrap_legacy_hash()` lets an offline job wrap every remaining MD5/SHA-1 hash in
+  scrypt immediately (no weak digests left at rest); wrapped hashes still verify.
+* Follow-up (ops): run the wrap job over the users table, then force a reset for
+  accounts dormant > 12 months.
