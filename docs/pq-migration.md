@@ -102,3 +102,9 @@ Fleet-wide AES-128-ECB key + CRC32 in non-upgradeable terminal firmware; needs
 vendor firmware + per-device key injection. Backend v2 format (HKDF per-device
 keys, AES-CCM, replay counter) prepared in `iot/backend/records.py`; runbook in
 `docs/runbooks/t200-record-crypto.md`.
+
+## FIX-008 - Clearing-house IPsec (DEFERRED)
+
+Peer supports only IKEv1/3DES/SHA-1/modp1024. Hardened IKEv2 conn with AES-256-GCM,
+ECP-384 + ML-KEM-768 (RFC 9370) staged as `auto=ignore`; runbook
+`docs/runbooks/clearing-house-ipsec.md`.
