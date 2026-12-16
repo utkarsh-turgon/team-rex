@@ -1,0 +1,3 @@
+# Runtime/test requirements for the AcmePay API in this repo.
+# >= 50 is needed for ML-DSA / ML-KEM (cryptography.hazmat.primitives.asymmetric.mldsa/mlkem).
+cryptography>=50.0.1,<52

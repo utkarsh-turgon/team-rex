@@ -125,3 +125,10 @@ Follow-up: rotate the master key (the old default was public) and re-encrypt dat
 
 Hashes and API tokens redacted from `data/users.csv` (scheme column kept for
 migration tracking). History purge + forced resets + token rotation are human follow-ups.
+
+## FIX-012 - Python dependency pins (settlement service)
+
+pycrypto 2.6.1 -> pycryptodome 3.24.1; cryptography 3.3.2 -> 50.0.2; PyJWT 1.7.1 -> 2.15.1
+(always pass `algorithms=[...]`); paramiko 2.4.1 -> 3.5.1. The settlement service code
+is not in this repo - its owners must run their regression suite against these pins.
+Root `requirements.txt` added for this repo (cryptography >= 50 for ML-DSA/ML-KEM).
