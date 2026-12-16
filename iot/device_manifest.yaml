@@ -20,3 +20,14 @@ updates:
   ota_supported: true
   ota_image_signing: ECDSA P-256
   bootloader_updatable: false
+
+# Remediation status (pq-migration branch). See docs/runbooks/.
+migration:
+  record_crypto:              # F-008, F-022, F-031 - deferred (vendor firmware + key injection)
+    target: "v2: per-device AES-128 key (HKDF from HSM BDK), AES-CCM-8, replay counter"
+    backend_ready: iot/backend/records.py
+    runbook: docs/runbooks/t200-record-crypto.md
+  secure_boot:                # F-036 - deferred (ROM key, bootloader not updatable)
+    target: "T300 hardware: hybrid ML-DSA-65 (or LMS/XMSS) + ECDSA P-384 boot verification"
+    software_ready: "signing/firmware_sign.py v2 dual-signs images (ECDSA P-256 + ML-DSA-65)"
+    runbook: docs/runbooks/t200-secure-boot.md

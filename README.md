@@ -24,7 +24,7 @@ is production code and every key in it is a throwaway.
 ## Running the tests
 
 ```
-pip install cryptography
+pip install -r requirements.txt   # cryptography >= 50 (ML-DSA/ML-KEM)
 python -m unittest discover -s tests -v
 ```
 

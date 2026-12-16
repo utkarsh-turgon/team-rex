@@ -7,10 +7,10 @@ dir               = ./ca
 database          = $dir/index.txt
 new_certs_dir     = $dir/newcerts
 certificate       = $dir/root-ca.crt
-private_key       = $dir/root-ca.key
+private_key       = $dir/private/root-ca.key   # never committed; HSM/offline in production
 serial            = $dir/serial
-default_md        = sha1
-default_days      = 3650
+default_md        = sha384
+default_days      = 397
 policy            = policy_loose
 copy_extensions   = copy
 
@@ -18,11 +18,11 @@ copy_extensions   = copy
 commonName        = supplied
 
 [ req ]
-default_bits       = 2048
-default_md         = sha1
+default_bits       = 3072
+default_md         = sha384
 distinguished_name = req_dn
 prompt             = no
 
 [ req_dn ]
-CN = AcmePay Internal Root CA
+CN = AcmePay Internal Root CA G2
 O  = AcmePay

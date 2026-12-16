@@ -5,6 +5,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import testenv  # noqa: E402,F401  (test-only secrets via env; app code fails closed without them)
 
 from app.auth import passwords  # noqa: E402
 from app.api import tokens  # noqa: E402

@@ -1,6 +1,14 @@
-# Pinned for the legacy settlement service
-pycrypto==2.6.1
-cryptography==3.3.2
-PyJWT==1.7.1
-paramiko==2.4.1
+# Pinned for the legacy settlement service (FIX-012)
+# pycrypto 2.6.1 is unmaintained (CVE-2013-7459, CVE-2018-6594) -> pycryptodome,
+# a maintained drop-in for the `Crypto` namespace (defaults differ: review any
+# use of AES modes / RSA padding defaults when switching).
+pycryptodome==3.24.1
+# cryptography 3.3.2 -> 50.x: 3DES/Blowfish now live under hazmat.decrepit;
+# provides ML-KEM / ML-DSA for the PQ migration.
+cryptography==50.0.2
+# PyJWT 2.x: jwt.decode() requires an explicit algorithms=[...] list (no alg confusion).
+PyJWT==2.15.1
+# paramiko 2.4.1 (CVE-2018-1000805 auth bypass) -> 3.5.x; DSS keys are deprecated
+# (removed in 4.x) - move remaining DSA keys to Ed25519 before the next bump.
+paramiko==3.5.1
 requests==2.31.0

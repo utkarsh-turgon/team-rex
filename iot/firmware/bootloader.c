@@ -1,4 +1,9 @@
-/* Secure boot: checks the firmware signature before jumping to the application. */
+/* Secure boot: checks the firmware signature before jumping to the application.
+ *
+ * Quantum-vulnerable (ECDSA P-256, ROM key, not updatable) - finding F-036.
+ * Cannot be changed on deployed T200 units; hardware revision required.
+ * See docs/runbooks/t200-secure-boot.md. Images are dual-signed (ECDSA P-256 +
+ * ML-DSA-65, signing/firmware_sign.py v2) so new hardware can enforce the PQ leg. */
 #include <stdint.h>
 #include "uecc/uECC.h"
 #include "sha256.h"
