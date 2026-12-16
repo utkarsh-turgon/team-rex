@@ -176,3 +176,10 @@ context). `firmware_sign.sign_firmware_v2()` dual-signs images; verification req
 Raw ECDSA P-256 signing kept for the T200 ROM (`legacy_signature()`); real ML-DSA-65 from
 `cryptography`/OpenSSL 3.5. Follow-up: OTA server must enforce v2 verification; firmware
 signing keys into HSM; evaluate LMS/XMSS (SP 800-208) for constrained T300 boot ROM.
+
+## FIX-020 - Document signatures (10-year retention)
+
+New contract/statement signatures: hybrid ECDSA P-384 + ML-DSA-65 envelope (`acmepay-doc-sig/v2`).
+Legacy RSA-2048 PKCS#1 v1.5 signatures remain verifiable for the archive (verify-old/sign-new).
+Follow-ups: regulators/verifiers must accept the new format; add RFC 3161 archive timestamps and
+periodic re-timestamping (ideally with PQ-signed timestamps) for the existing RSA-signed archive.
