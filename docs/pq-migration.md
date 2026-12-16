@@ -168,3 +168,11 @@ must run their tests (crypto-js PBKDF2 default change).
 
 KYC checksums: `sha256:<hex>` (MD5 no longer trusted unless `ACMEPAY_ACCEPT_LEGACY_MD5_CHECKSUMS=1`
 during the recompute window; `upgrade_checksum()` migrates). Cache key: SHA-256 (cache invalidates once).
+
+## FIX-019 - Firmware signing (hybrid ECDSA P-256 + ML-DSA-65)
+
+`signing/hybrid.py`: crypto-agile envelope (`ACMESIG2`, algorithm ids, key ids, purpose-bound
+context). `firmware_sign.sign_firmware_v2()` dual-signs images; verification requires both legs.
+Raw ECDSA P-256 signing kept for the T200 ROM (`legacy_signature()`); real ML-DSA-65 from
+`cryptography`/OpenSSL 3.5. Follow-up: OTA server must enforce v2 verification; firmware
+signing keys into HSM; evaluate LMS/XMSS (SP 800-208) for constrained T300 boot ROM.
