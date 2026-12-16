@@ -53,3 +53,28 @@ class NginxPublicTests(unittest.TestCase):
     def test_hybrid_pq_group_and_no_weak_dh(self):
         self.assertEqual(_directive(self.conf, "ssl_ecdh_curve")[0].split(":")[0], "X25519MLKEM768")
         self.assertNotIn("ssl_dhparam", self.conf)
+
+
+def _ovpn(text):
+    out = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            k, _, v = line.partition(" ")
+            out[k] = v.strip()
+    return out
+
+
+class OpenVpnTests(unittest.TestCase):
+    def setUp(self):
+        self.conf = _ovpn((INFRA / "openvpn-server.conf").read_text())
+
+    def test_aead_data_ciphers_only(self):
+        self.assertNotIn("cipher", self.conf)  # legacy BF-CBC directive gone
+        for c in self.conf["data-ciphers"].split(":"):
+            self.assertIn(c, {"AES-256-GCM", "AES-128-GCM", "CHACHA20-POLY1305"})
+
+    def test_tls_and_dh(self):
+        self.assertIn(self.conf["tls-version-min"].split()[0], {"1.2", "1.3"})
+        self.assertEqual(self.conf["dh"], "none")
+        self.assertNotIn(self.conf["auth"].upper(), {"SHA1", "MD5"})

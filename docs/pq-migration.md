@@ -132,3 +132,9 @@ pycrypto 2.6.1 -> pycryptodome 3.24.1; cryptography 3.3.2 -> 50.0.2; PyJWT 1.7.1
 (always pass `algorithms=[...]`); paramiko 2.4.1 -> 3.5.1. The settlement service code
 is not in this repo - its owners must run their regression suite against these pins.
 Root `requirements.txt` added for this repo (cryptography >= 50 for ML-DSA/ML-KEM).
+
+## FIX-013 - Staff OpenVPN
+
+BF-CBC -> `data-ciphers AES-256-GCM:CHACHA20-POLY1305`; `auth SHA256`; `tls-version-min 1.2`;
+`dh none` + ECDHE (`tls-groups X25519:secp384r1`); hybrid `X25519MLKEM768` staged as a
+comment until all clients link OpenSSL >= 3.5. Old OpenVPN 2.3/2.4 clients must upgrade.
