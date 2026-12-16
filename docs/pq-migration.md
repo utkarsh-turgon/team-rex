@@ -120,3 +120,8 @@ to OpenSSL >= 3.5); HSTS. Very old clients (TLS 1.0/1.1, no AEAD) lose access - 
 `APP_MASTER_KEY` literal fallback removed (`get_app_master_key()` fails closed, 256-bit);
 rotation enabled by default; keys with `rotation_days: never` are reported overdue.
 Follow-up: rotate the master key (the old default was public) and re-encrypt data under it.
+
+## FIX-011 - users.csv export
+
+Hashes and API tokens redacted from `data/users.csv` (scheme column kept for
+migration tracking). History purge + forced resets + token rotation are human follow-ups.
