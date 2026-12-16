@@ -53,8 +53,10 @@ else
   echo "NOTE: OpenSSL without ML-DSA support; PQ pilot root skipped (see docs/pq-migration.md)" >&2
 fi
 
-# Partner token signing key, RSA 1024
-openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:1024 -out certs/partner_signing_key.pem 2>/dev/null
+# Partner token signing key (FIX-004): ECDSA P-384 (ES384). The app loads it from
+# ACMEPAY_PARTNER_SIGNING_KEY; the public half is what Partner Bank A must pin.
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out "$PKI_KEY_DIR/partner-signing-ecdsa-p384.key" 2>/dev/null
+openssl pkey -in "$PKI_KEY_DIR/partner-signing-ecdsa-p384.key" -pubout -out certs/partner-signing-ecdsa-p384.pub.pem
 
 # Release signing keys (FIX-002): hybrid ECDSA P-384 + ML-DSA-65. Private halves stay in
 # $PKI_KEY_DIR (CI loads them from HSM/KMS via RELEASE_SIGNING_KEY[_PQ]); only the public

@@ -58,3 +58,16 @@ that **cannot be completed inside this repository** (human / external follow-ups
   scrypt immediately (no weak digests left at rest); wrapped hashes still verify.
 * Follow-up (ops): run the wrap job over the users table, then force a reset for
   accounts dormant > 12 months.
+
+## FIX-004 - Partner bank tokens
+
+* RSA-1024 / PKCS#1 v1.5 / SHA-1 replaced by a versioned, JWS-like v2 token with
+  `alg` + `kid` header: ES384 (default), PS384 (RSA >= 3072) or ML-DSA-65 (real
+  FIPS 204 via `cryptography`), algorithm bound to the key type.
+* Committed `partner_signing_key.pem` deleted; key loaded from
+  `ACMEPAY_PARTNER_SIGNING_KEY` (PEM or path, fail closed). Old public keys can be
+  listed in `ACMEPAY_PARTNER_VERIFY_KEYS` for a verify-only rollover window.
+* Shared helper `app/security/secrets.py` (env/KMS loaders, fail closed).
+* Follow-up (external): Partner Bank A must pin the new ES384 public key
+  (`pki/certs/partner-signing-ecdsa-p384.pub.pem`) and accept v2 tokens; agree a
+  date for moving to ML-DSA-65.

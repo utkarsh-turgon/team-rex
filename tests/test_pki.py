@@ -12,8 +12,6 @@ from cryptography.hazmat.primitives.asymmetric import ec, rsa
 ROOT = Path(__file__).resolve().parents[1]
 CERTS = ROOT / "pki" / "certs"
 WEAK_HASHES = {"md5", "sha1"}
-# Keys still consumed from the repo by code; removed by later fixes in this branch.
-PENDING_KEY_REMOVAL = {"partner_signing_key.pem"}
 
 
 def _tracked_files():
@@ -74,12 +72,10 @@ class PkiTests(unittest.TestCase):
         for md in re.findall(r"default_md\s*=\s*(\S+)", cnf):
             self.assertNotIn(md.lower(), WEAK_HASHES)
         script = (ROOT / "pki" / "generate_certs.sh").read_text()
-        self.assertNotRegex(script, r"-sha1\b|rsa:1024|rsa:2048")
+        self.assertNotRegex(script, r"-sha1\b|rsa:1024|rsa:2048|rsa_keygen_bits:(1024|2048)\b")
 
-    def test_no_tls_or_ca_private_keys_tracked(self):
+    def test_no_private_keys_tracked(self):
         for path in _tracked_files():
-            if path.name in PENDING_KEY_REMOVAL:
-                continue
             if path.suffix in {".key", ".pem"} or path.parent == CERTS:
                 if path.exists():
                     self.assertNotIn(b"PRIVATE KEY", path.read_bytes(), f"private key committed: {path}")

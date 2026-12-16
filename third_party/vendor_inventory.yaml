@@ -24,6 +24,7 @@ vendors:
   - name: Partner Bank A
     provides: account verification API
     crypto_in_use: [mTLS RSA-2048, partner tokens RSA-1024 SHA-1]
+    migration: "AcmePay now issues v2 partner tokens (ES384, ML-DSA-65 ready; FIX-004). Partner must pin pki/certs/partner-signing-ecdsa-p384.pub.pem - rollover pending"
     pqc_roadmap: unknown
     contract_renewal: 2027-03-31
     contact: integrations team
