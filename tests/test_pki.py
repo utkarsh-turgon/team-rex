@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CERTS = ROOT / "pki" / "certs"
 WEAK_HASHES = {"md5", "sha1"}
 # Keys still consumed from the repo by code; removed by later fixes in this branch.
-PENDING_KEY_REMOVAL = {"partner_signing_key.pem", "release_signing_key.pem"}
+PENDING_KEY_REMOVAL = {"partner_signing_key.pem"}
 
 
 def _tracked_files():

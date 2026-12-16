@@ -56,9 +56,16 @@ fi
 # Partner token signing key, RSA 1024
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:1024 -out certs/partner_signing_key.pem 2>/dev/null
 
-# Release signing key, RSA 2048
-openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out certs/release_signing_key.pem 2>/dev/null
+# Release signing keys (FIX-002): hybrid ECDSA P-384 + ML-DSA-65. Private halves stay in
+# $PKI_KEY_DIR (CI loads them from HSM/KMS via RELEASE_SIGNING_KEY[_PQ]); only the public
+# halves are published for verifiers (signing/verify_release.sh).
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out "$PKI_KEY_DIR/release-signing-ecdsa-p384.key" 2>/dev/null
+openssl pkey -in "$PKI_KEY_DIR/release-signing-ecdsa-p384.key" -pubout -out certs/release-signing-ecdsa-p384.pub.pem
+if openssl list -signature-algorithms 2>/dev/null | grep -q "ML-DSA-65"; then
+  openssl genpkey -algorithm ML-DSA-65 -out "$PKI_KEY_DIR/release-signing-mldsa65.key" 2>/dev/null
+  openssl pkey -in "$PKI_KEY_DIR/release-signing-mldsa65.key" -pubout -out certs/release-signing-mldsa65.pub.pem
+fi
 
 rm -f certs/*.csr certs/*.srl
-chmod 644 certs/*.crt
+chmod 644 certs/*.crt certs/*.pub.pem 2>/dev/null || true
 echo "certificates written to pki/certs/, private keys to $PKI_KEY_DIR/ (never commit these)"

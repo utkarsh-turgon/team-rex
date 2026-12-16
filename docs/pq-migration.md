@@ -30,4 +30,20 @@ that **cannot be completed inside this repository** (human / external follow-ups
 | --- | --- | --- |
 | Leaked keys | The old private keys remain in git history. Revoke/replace every certificate and key that was ever committed, distribute the G2 trust anchor, then purge history (`git filter-repo`) and force all clones to re-clone. | Security + platform |
 | Root CA | Re-run the root ceremony in an HSM/offline environment; the demo G2 key is throwaway. | Platform |
+| Release key | Publish the new release public keys through an update signed with the old key, then retire/revoke the old RSA-2048 key. | Release eng |
 | api cert owner | Inventory owner for `api.acmepay.example` is unassigned. | Platform lead |
+
+## FIX-002 - Release signing (hybrid ECDSA-P384 + ML-DSA-65)
+
+* `pki/certs/release_signing_key.pem` (RSA-2048, plaintext) deleted. New keys are
+  generated into `pki/private/` and only the public halves are committed
+  (`release-signing-ecdsa-p384.pub.pem`, `release-signing-mldsa65.pub.pem`).
+* `sign_release.sh` takes keys from `RELEASE_SIGNING_KEY` / `RELEASE_SIGNING_KEY_PQ`
+  (fail closed), signs with ECDSA-P384/SHA-384 (or RSA-PSS >= 3072) **and** ML-DSA-65,
+  publishes `.sha256` instead of `.md5`, and writes a versioned `.sigmanifest`
+  (`acmepay-release-sig/v2`) with algorithm identifiers.
+* `verify_release.sh` requires every listed signature (hybrid AND), rejects unknown
+  algorithms, and only accepts legacy v1 RSA/SHA-1 signatures with an explicit
+  `RELEASE_ALLOW_LEGACY_V1=1` for auditing archived releases.
+* Follow-up: ship a client/agent update (signed with the *old* key before it is
+  retired) that pins the new public keys; move signing into CI with HSM/KMS keys.
