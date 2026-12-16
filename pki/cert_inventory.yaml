@@ -1,28 +1,42 @@
-# Machine identities known to the platform team. Last updated by hand in 2023.
+# Machine identities known to the platform team.
+# Regenerated 2026-12-16 (FIX-001) from the actual certificates in certs/;
+# tests/test_pki.py fails if a committed cert drifts from this file.
+# Private keys are NOT in the repo (pki/private/, git-ignored; HSM in production).
 certificates:
-  - name: AcmePay Internal Root CA
+  - name: AcmePay Internal Root CA G2
     file: certs/root-ca.crt
-    key_algorithm: RSA-2048
-    signature: sha1WithRSAEncryption
-    expires: 2045-01-01
+    key_algorithm: ECDSA P-384
+    signature: ecdsa-with-SHA384
+    expires: 2036-12-13
     owner: platform
-    renewal: manual
+    renewal: manual (offline CA ceremony; pki/generate_certs.sh for demo)
+    replaces: "AcmePay Internal Root CA (RSA-2048/sha1WithRSAEncryption, actual notAfter 2046-12-11; old inventory said 2045-01-01) - REVOKE / remove from trust stores"
+
+  - name: AcmePay Internal Root CA PQ Pilot (ML-DSA-65)
+    file: certs/pq-root-ca.crt
+    key_algorithm: ML-DSA-65
+    signature: ML-DSA-65
+    expires: 2036-12-13
+    owner: platform
+    renewal: manual (pilot only - not yet in production trust stores)
 
   - name: api.acmepay.example
     file: certs/api-server.crt
-    key_algorithm: RSA-1024
-    signature: sha256WithRSAEncryption
-    expires: 2028-03-20
-    owner: unknown
-    renewal: manual
+    key_algorithm: ECDSA P-384
+    signature: ecdsa-with-SHA384
+    expires: 2028-01-17
+    owner: unassigned  # ACTION: owner was 'unknown' - platform lead must assign an accountable owner
+    renewal: scripted (pki/generate_certs.sh); automate via ACME/internal CA
+    replaces: "RSA-1024 cert (actual notAfter 2029-03-20; old inventory said 2028-03-20) - REVOKE"
 
   - name: vpn.acmepay.example
     file: certs/vpn-gateway.crt
-    key_algorithm: ECDSA P-256
-    signature: sha256WithRSAEncryption
-    expires: 2028-03-20
+    key_algorithm: ECDSA P-384
+    signature: ecdsa-with-SHA384
+    expires: 2028-01-17
     owner: network
-    renewal: manual
+    renewal: scripted (pki/generate_certs.sh)
+    replaces: "ECDSA P-256 cert signed sha256WithRSAEncryption (actual notAfter 2029-03-20; old inventory said 2028-03-20) - REVOKE"
 
   - name: payments-gateway mTLS client
     file: not in repo (held by vendor)

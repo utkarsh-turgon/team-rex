@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 acmepay_answer_key.json
+# Private keys must never be committed (FIX-001). Generated keys live in pki/private/.
+pki/private/
+pki/certs/*.key
+*.key
