@@ -5,6 +5,8 @@ hsm:
   firmware: "6.2.1"
   firmware_supported_algorithms: [RSA, ECDSA-P256, AES, 3DES]
   firmware_upgrade_path: "contact vendor"
+  # FIX-015: PQC (ML-KEM/ML-DSA) support is a hard requirement for the 2027-06-30 renewal.
+  # See docs/runbooks/hsm-pqc.md
 
 keys:
   - label: master-wrapping-key
@@ -13,6 +15,9 @@ keys:
     usage: wrap
     rotation_days: never
     created: 2017-06-01
+    # F-037 (deferred, FIX-015): quantum-vulnerable RSA-2048 KEK, never rotated.
+    migration_target: "AES-256 key wrap (KW/KWP, already supported) now; ML-KEM-1024 wrap when firmware supports PQC"
+    migration_status: deferred - HSM firmware 6.2.1 has no PQC; rotation needs vendor key ceremony
 
   - label: pin-encryption-key
     type: 3DES
@@ -20,6 +25,9 @@ keys:
     usage: encrypt
     rotation_days: never
     created: 2016-02-14
+    # F-032 (deferred, FIX-015): 3DES PIN key, never rotated.
+    migration_target: "AES-256 PIN encryption (ISO 9564 format 4 / AES DUKPT), rotation_days 365"
+    migration_status: deferred - needs HSM firmware support + acquirer/card-network coordination
 
   - label: card-data-key
     type: AES
@@ -34,3 +42,6 @@ keys:
     usage: sign
     rotation_days: 730
     created: 2024-09-01
+    # F-053 (deferred, FIX-015): ECDSA P-256, quantum-vulnerable.
+    migration_target: "ML-DSA-65 (or hybrid ECDSA P-384 + ML-DSA-65) once HSM firmware supports FIPS 204"
+    migration_status: deferred - vendor has no published PQC roadmap (contract renewal 2027-06-30)

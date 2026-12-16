@@ -146,3 +146,9 @@ removed. Ciphers chacha20-poly1305/AES-GCM/AES-CTR; MACs SHA-2 ETM; DSA host key
 added; ssh-rsa (SHA-1) and ssh-dss signatures disabled. Requires OpenSSH >= 9.9 for ML-KEM.
 Clients will see a host key change notice for the new Ed25519 key - publish fingerprints/SSHFP.
 PQ SSH signatures are not standardised yet: tracked follow-up.
+
+## FIX-015 - Payment HSM keys (DEFERRED)
+
+RSA-2048 KEK and 3DES PIN key never rotated; ECDSA token key. Need vendor firmware (no PQC)
+and acquirer coordination. Targets annotated in `kms/hsm_config.yaml`, nightly job alerts
+on never-rotated keys, runbook `docs/runbooks/hsm-pqc.md`.
