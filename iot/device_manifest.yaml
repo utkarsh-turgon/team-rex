@@ -1,0 +1,22 @@
+# AcmePay card terminal, model T200
+device:
+  model: T200
+  units_in_field: 48000
+  first_shipped: 2021-04-01
+  planned_end_of_service: 2041-12-31
+  cpu: ARM Cortex-M4, 120 MHz
+  flash_kb: 512
+  free_flash_kb: 38
+  ram_kb: 128
+
+crypto:
+  library: tiny-crypto 1.2 (vendor fork, statically linked)
+  library_upgradeable_over_the_air: false
+  secure_boot: ECDSA P-256, public key in ROM
+  record_encryption: AES-128-ECB, fleet-wide key
+  record_integrity: CRC32
+
+updates:
+  ota_supported: true
+  ota_image_signing: ECDSA P-256
+  bootloader_updatable: false

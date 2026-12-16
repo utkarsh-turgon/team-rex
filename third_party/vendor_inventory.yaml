@@ -1,0 +1,29 @@
+# Vendors and integrations that handle AcmePay data or keys
+vendors:
+  - name: ExampleHSM
+    provides: payment HSMs
+    crypto_in_use: [RSA-2048, 3DES, ECDSA-P256]
+    pqc_roadmap: not published
+    contract_renewal: 2027-06-30
+    contact: account manager
+
+  - name: Clearing House Ltd
+    provides: card settlement over IPsec
+    crypto_in_use: [IKEv1, 3DES, SHA-1, modp1024]
+    pqc_roadmap: unknown
+    contract_renewal: 2028-01-31
+    contact: unknown
+
+  - name: CloudKMS (public cloud)
+    provides: key storage for the merchant portal
+    crypto_in_use: [AES-256, RSA-2048, ECDSA-P256]
+    pqc_roadmap: ML-KEM and ML-DSA keys announced
+    contract_renewal: monthly
+    contact: support portal
+
+  - name: Partner Bank A
+    provides: account verification API
+    crypto_in_use: [mTLS RSA-2048, partner tokens RSA-1024 SHA-1]
+    pqc_roadmap: unknown
+    contract_renewal: 2027-03-31
+    contact: integrations team

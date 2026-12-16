@@ -1,0 +1,6 @@
+# Pinned for the legacy settlement service
+pycrypto==2.6.1
+cryptography==3.3.2
+PyJWT==1.7.1
+paramiko==2.4.1
+requests==2.31.0

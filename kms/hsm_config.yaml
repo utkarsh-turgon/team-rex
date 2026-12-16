@@ -1,0 +1,36 @@
+# Payment HSM cluster
+hsm:
+  vendor: ExampleHSM
+  model: PayShield-Like 9000
+  firmware: "6.2.1"
+  firmware_supported_algorithms: [RSA, ECDSA-P256, AES, 3DES]
+  firmware_upgrade_path: "contact vendor"
+
+keys:
+  - label: master-wrapping-key
+    type: RSA
+    size: 2048
+    usage: wrap
+    rotation_days: never
+    created: 2017-06-01
+
+  - label: pin-encryption-key
+    type: 3DES
+    size: 168
+    usage: encrypt
+    rotation_days: never
+    created: 2016-02-14
+
+  - label: card-data-key
+    type: AES
+    size: 256
+    usage: encrypt
+    rotation_days: 365
+    created: 2025-01-10
+
+  - label: token-signing-key
+    type: ECDSA
+    curve: P-256
+    usage: sign
+    rotation_days: 730
+    created: 2024-09-01

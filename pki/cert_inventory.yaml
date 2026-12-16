@@ -1,0 +1,33 @@
+# Machine identities known to the platform team. Last updated by hand in 2023.
+certificates:
+  - name: AcmePay Internal Root CA
+    file: certs/root-ca.crt
+    key_algorithm: RSA-2048
+    signature: sha1WithRSAEncryption
+    expires: 2045-01-01
+    owner: platform
+    renewal: manual
+
+  - name: api.acmepay.example
+    file: certs/api-server.crt
+    key_algorithm: RSA-1024
+    signature: sha256WithRSAEncryption
+    expires: 2028-03-20
+    owner: unknown
+    renewal: manual
+
+  - name: vpn.acmepay.example
+    file: certs/vpn-gateway.crt
+    key_algorithm: ECDSA P-256
+    signature: sha256WithRSAEncryption
+    expires: 2028-03-20
+    owner: network
+    renewal: manual
+
+  - name: payments-gateway mTLS client
+    file: not in repo (held by vendor)
+    key_algorithm: RSA-2048
+    signature: sha256WithRSAEncryption
+    expires: unknown
+    owner: unknown
+    renewal: unknown
