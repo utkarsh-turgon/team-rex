@@ -71,3 +71,20 @@ that **cannot be completed inside this repository** (human / external follow-ups
 * Follow-up (external): Partner Bank A must pin the new ES384 public key
   (`pki/certs/partner-signing-ecdsa-p384.pub.pem`) and accept v2 tokens; agree a
   date for moving to ML-DSA-65.
+
+## FIX-005 - Stored data encryption (cards, statements, batch exports)
+
+* Hardcoded `CARD_KEY` (AES-128), `BATCH_KEY` (3DES) and static `STATEMENT_IV` removed.
+* All purposes use AES-256-GCM, random 96-bit nonce, per-purpose keyrings from
+  `ACMEPAY_{CARD,STATEMENT,BATCH}_KEYS` (`kid:hex`, first = active, rest decrypt-only),
+  versioned blob `AP\x02|kid|nonce|ct` with purpose+kid bound as AAD.
+* In production the keyring values are data keys unwrapped by the HSM/KMS
+  `card-data-key` (envelope encryption); the app only sees them in memory.
+* Legacy ECB / zero-IV CBC / 3DES blobs are readable only when the old key is
+  supplied via `ACMEPAY_LEGACY_CARD_KEY` / `ACMEPAY_LEGACY_BATCH_KEY`, for the
+  `reencrypt()` migration job. `card_lookup_index()` (HMAC-SHA256) replaces equality
+  search on deterministic ECB ciphertext.
+* Follow-ups: run the re-encryption job over stored PANs/statements, then destroy
+  the legacy keys; agree the AES-256-GCM batch format and key exchange with the
+  Clearing House before deploying the batch change (new batch key delivered out of band).
+AES-256 is already quantum-safe at the 128-bit level (Grover), so no PQ change needed here.
