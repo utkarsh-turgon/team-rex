@@ -25,5 +25,15 @@ class PythonDependencyTests(unittest.TestCase):
             self.assertGreaterEqual(_v(self.pins[name]), floor, name)
 
 
+class NodeDependencyTests(unittest.TestCase):
+    def setUp(self):
+        self.deps = json.loads((TP / "package.json").read_text())["dependencies"]
+
+    def test_minimum_versions(self):
+        minimum = {"jsonwebtoken": (9, 0, 2), "crypto-js": (4, 2, 0), "node-rsa": (1, 1, 1)}
+        for name, floor in minimum.items():
+            self.assertGreaterEqual(_v(self.deps[name]), floor, name)
+
+
 if __name__ == "__main__":
     unittest.main()

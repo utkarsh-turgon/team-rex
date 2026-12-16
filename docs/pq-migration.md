@@ -157,3 +157,9 @@ on never-rotated keys, runbook `docs/runbooks/hsm-pqc.md`.
 
 ROM-held ECDSA P-256 key, non-updatable bootloader: needs a hardware revision. Runbook
 `docs/runbooks/t200-secure-boot.md`; images get a hybrid ML-DSA leg in FIX-019.
+
+## FIX-017 - Merchant portal npm pins
+
+jsonwebtoken 8.5.1 -> 9.0.3, crypto-js 3.1.9-1 -> 4.2.0, node-rsa 0.4.2 -> 2.1.0 (details and
+API caveats in `third_party/DEPENDENCIES.md`). Portal source is not in this repo; its owners
+must run their tests (crypto-js PBKDF2 default change).
