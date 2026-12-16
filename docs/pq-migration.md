@@ -183,3 +183,9 @@ New contract/statement signatures: hybrid ECDSA P-384 + ML-DSA-65 envelope (`acm
 Legacy RSA-2048 PKCS#1 v1.5 signatures remain verifiable for the archive (verify-old/sign-new).
 Follow-ups: regulators/verifiers must accept the new format; add RFC 3161 archive timestamps and
 periodic re-timestamping (ideally with PQ-signed timestamps) for the existing RSA-signed archive.
+
+## FIX-021 - npm `md5` package (DEFERRED)
+
+Callers are in merchant-portal source outside this repo, so the package cannot be removed
+safely here. `third_party/eslint-crypto-policy.json` blocks new imports; portal team to replace
+call sites with `crypto.createHash('sha256')` and drop the dependency.

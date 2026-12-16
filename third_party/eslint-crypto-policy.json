@@ -1,0 +1,15 @@
+{
+  "//": "FIX-021 (F-062, deferred): stop new uses of the md5 package while existing merchant-portal call sites (not in this repo) are migrated to crypto.createHash('sha256'). Extend the portal's ESLint config with this file.",
+  "rules": {
+    "no-restricted-imports": ["error", {
+      "paths": [
+        { "name": "md5", "message": "MD5 is broken - use crypto.createHash('sha256') (F-062)." }
+      ]
+    }],
+    "no-restricted-modules": ["error", {
+      "paths": [
+        { "name": "md5", "message": "MD5 is broken - use crypto.createHash('sha256') (F-062)." }
+      ]
+    }]
+  }
+}

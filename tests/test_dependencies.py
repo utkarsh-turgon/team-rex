@@ -35,5 +35,11 @@ class NodeDependencyTests(unittest.TestCase):
             self.assertGreaterEqual(_v(self.deps[name]), floor, name)
 
 
+    def test_md5_package_is_fenced_until_removed(self):
+        if "md5" in self.deps:  # deferred removal (FIX-021): new imports must be blocked
+            policy = json.loads((TP / "eslint-crypto-policy.json").read_text())
+            self.assertIn("md5", json.dumps(policy["rules"]["no-restricted-imports"]))
+
+
 if __name__ == "__main__":
     unittest.main()
