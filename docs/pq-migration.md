@@ -152,3 +152,8 @@ PQ SSH signatures are not standardised yet: tracked follow-up.
 RSA-2048 KEK and 3DES PIN key never rotated; ECDSA token key. Need vendor firmware (no PQC)
 and acquirer coordination. Targets annotated in `kms/hsm_config.yaml`, nightly job alerts
 on never-rotated keys, runbook `docs/runbooks/hsm-pqc.md`.
+
+## FIX-016 - T200 secure boot (DEFERRED)
+
+ROM-held ECDSA P-256 key, non-updatable bootloader: needs a hardware revision. Runbook
+`docs/runbooks/t200-secure-boot.md`; images get a hybrid ML-DSA leg in FIX-019.
