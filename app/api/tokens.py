@@ -9,15 +9,12 @@ import json
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 
-from app.security.secrets import load_private_key, load_public_keys
+from app.security.secrets import load_keyring, load_private_key, load_public_keys
 
 try:  # ML-DSA (FIPS 204) needs cryptography >= 50 built against OpenSSL >= 3.5
     from cryptography.hazmat.primitives.asymmetric import mldsa
 except ImportError:  # pragma: no cover - PQ option unavailable, classical algs still work
     mldsa = None
-
-SESSION_SECRET = b"acmepay-session-secret-2018"
-
 
 def _b64(raw: bytes) -> str:
     return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
@@ -28,19 +25,44 @@ def _unb64(text: str) -> bytes:
 
 
 # ---- customer sessions ----------------------------------------------------
+#
+# FIX-006: HMAC-SHA256 with keys from ACMEPAY_SESSION_KEYS ("kid:<hex>,...",
+# >= 256-bit, first = active, others verify-only for rotation grace periods).
+# Token = b64(envelope) "." b64(mac); envelope = {"v": 2, "alg": "HS256", "kid", "data"}.
+# Legacy HMAC-SHA1 tokens signed with the old in-source secret are rejected
+# (that secret is public, so those sessions must be re-established).
+
+SESSION_KEYS_ENV = "ACMEPAY_SESSION_KEYS"
+_SESSION_DOMAIN = b"acmepay-session-v2."
+
+
+def _session_mac(key: bytes, body: str) -> bytes:
+    return hmac.new(key, _SESSION_DOMAIN + body.encode(), hashlib.sha256).digest()
+
 
 def sign_session(payload: dict) -> str:
-    body = _b64(json.dumps(payload, sort_keys=True).encode())
-    sig = hmac.new(SESSION_SECRET, body.encode(), hashlib.sha1).digest()
-    return f"{body}.{_b64(sig)}"
+    kid, key = next(iter(load_keyring(SESSION_KEYS_ENV).items()))
+    envelope = {"v": 2, "alg": "HS256", "kid": kid, "data": payload}
+    body = _b64(json.dumps(envelope, sort_keys=True).encode())
+    return f"{body}.{_b64(_session_mac(key, body))}"
 
 
 def verify_session(token: str) -> dict | None:
-    body, sig = token.split(".")
-    expected = hmac.new(SESSION_SECRET, body.encode(), hashlib.sha1).digest()
-    if not hmac.compare_digest(expected, _unb64(sig)):
+    ring = load_keyring(SESSION_KEYS_ENV)  # fail closed if not configured
+    parts = token.split(".")
+    if len(parts) != 2:
         return None
-    return json.loads(_unb64(body))
+    body, sig = parts
+    try:
+        envelope = json.loads(_unb64(body))
+        if not isinstance(envelope, dict) or envelope.get("v") != 2 or envelope.get("alg") != "HS256":
+            return None
+        key = ring.get(envelope.get("kid"))
+        if key is None or not hmac.compare_digest(_session_mac(key, body), _unb64(sig)):
+            return None
+        return envelope["data"]
+    except (ValueError, TypeError, KeyError):
+        return None
 
 
 # ---- partner bank tokens --------------------------------------------------

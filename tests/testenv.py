@@ -16,6 +16,7 @@ def _pem(key) -> str:
 def install():
     for name in ("ACMEPAY_CARD_KEYS", "ACMEPAY_STATEMENT_KEYS", "ACMEPAY_BATCH_KEYS"):
         os.environ.setdefault(name, "t1:" + os.urandom(32).hex())
+    os.environ.setdefault("ACMEPAY_SESSION_KEYS", "s1:" + os.urandom(32).hex())
     os.environ.setdefault("ACMEPAY_CARD_INDEX_KEY", os.urandom(32).hex())
     os.environ.setdefault("ACMEPAY_PARTNER_SIGNING_KEY", _pem(ec.generate_private_key(ec.SECP384R1())))
 

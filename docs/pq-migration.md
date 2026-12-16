@@ -88,3 +88,10 @@ that **cannot be completed inside this repository** (human / external follow-ups
   the legacy keys; agree the AES-256-GCM batch format and key exchange with the
   Clearing House before deploying the batch change (new batch key delivered out of band).
 AES-256 is already quantum-safe at the 128-bit level (Grover), so no PQ change needed here.
+
+## FIX-006 - Customer session tokens
+
+* `SESSION_SECRET` removed from source; HMAC-SHA1 -> HMAC-SHA256 with a >= 256-bit
+  keyring from `ACMEPAY_SESSION_KEYS` (key ids, verify-only previous keys).
+* Versioned envelope (`v`, `alg`, `kid`); legacy SHA-1 tokens are rejected - all
+  existing sessions are invalidated once on deploy (intended: the old secret is public).
