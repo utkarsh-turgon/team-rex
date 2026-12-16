@@ -138,3 +138,11 @@ Root `requirements.txt` added for this repo (cryptography >= 50 for ML-DSA/ML-KE
 BF-CBC -> `data-ciphers AES-256-GCM:CHACHA20-POLY1305`; `auth SHA256`; `tls-version-min 1.2`;
 `dh none` + ECDHE (`tls-groups X25519:secp384r1`); hybrid `X25519MLKEM768` staged as a
 comment until all clients link OpenSSL >= 3.5. Old OpenVPN 2.3/2.4 clients must upgrade.
+
+## FIX-014 - Bastion sshd
+
+KEX `mlkem768x25519-sha256` (hybrid ML-KEM) then sntrup761x25519 and curve25519; group1/group14-sha1
+removed. Ciphers chacha20-poly1305/AES-GCM/AES-CTR; MACs SHA-2 ETM; DSA host key removed, Ed25519
+added; ssh-rsa (SHA-1) and ssh-dss signatures disabled. Requires OpenSSH >= 9.9 for ML-KEM.
+Clients will see a host key change notice for the new Ed25519 key - publish fingerprints/SSHFP.
+PQ SSH signatures are not standardised yet: tracked follow-up.
