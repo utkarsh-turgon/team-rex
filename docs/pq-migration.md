@@ -163,3 +163,8 @@ ROM-held ECDSA P-256 key, non-updatable bootloader: needs a hardware revision. R
 jsonwebtoken 8.5.1 -> 9.0.3, crypto-js 3.1.9-1 -> 4.2.0, node-rsa 0.4.2 -> 2.1.0 (details and
 API caveats in `third_party/DEPENDENCIES.md`). Portal source is not in this repo; its owners
 must run their tests (crypto-js PBKDF2 default change).
+
+## FIX-018 - Upload checksums / cache keys
+
+KYC checksums: `sha256:<hex>` (MD5 no longer trusted unless `ACMEPAY_ACCEPT_LEGACY_MD5_CHECKSUMS=1`
+during the recompute window; `upgrade_checksum()` migrates). Cache key: SHA-256 (cache invalidates once).
