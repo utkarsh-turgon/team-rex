@@ -114,3 +114,9 @@ ECP-384 + ML-KEM-768 (RFC 9370) staged as `auto=ignore`; runbook
 TLS 1.2/1.3 only; ECDHE+AEAD suites only; `ssl_dhparam` (1024-bit) removed;
 `ssl_ecdh_curve X25519MLKEM768:X25519:secp384r1` (hybrid ML-KEM, needs nginx linked
 to OpenSSL >= 3.5); HSTS. Very old clients (TLS 1.0/1.1, no AEAD) lose access - intended.
+
+## FIX-010 - Key rotation job and master key
+
+`APP_MASTER_KEY` literal fallback removed (`get_app_master_key()` fails closed, 256-bit);
+rotation enabled by default; keys with `rotation_days: never` are reported overdue.
+Follow-up: rotate the master key (the old default was public) and re-encrypt data under it.
