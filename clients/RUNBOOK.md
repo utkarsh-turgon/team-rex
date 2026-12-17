@@ -20,6 +20,19 @@ The only per-client input is `clients/<client>/client-profile.yaml`
 | 6 | Context Layer artifacts | Client package published: exec summary, CBOM, findings, remediation, patches |
 | 7 | local only | Score against the client's answer key (never on the platform) and log to history.csv |
 
+## After changing any agent config
+
+Saving a config does not rewrite the charter (CLAUDE.md) of a running agent.
+Always run `apply_project(project_id, sync='charter')` after `config_agent_upsert`.
+Pass one sync value per call; a comma-separated value is rejected.
+
+## Measured results (17 Dec 2026)
+
+| Run | Result |
+| --- | --- |
+| Larkspur fast lane (new client, profile only) | 11.5 min end to end; recall 21/21; 5/5 safe items left alone; FIX-001 19/19 tests; both verify checks passed |
+| AcmePay regression after the charter sync | recall 55/55 (was 53/55); 2/8 look-alike items flagged (was 3/8) |
+
 ## Lanes
 
 * **fast** (live demo, about 5 minutes on a small codebase): intake, full scan, fix the single highest-risk P1 root cause, tests, approval, score.
