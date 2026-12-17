@@ -1,0 +1,52 @@
+# Client profile: the ONLY per-client input to the Security Migration workflow.
+# A new client = copy this file, fill it in, send it to the orchestrator.
+profile_version: 1
+client: <short-id>
+display_name: <Client name>
+industry: healthcare
+repo: https://github.com/utkarsh-turgon/team-rex.git
+ref: larkspur-baseline                # branch or tag to scan; the scanned sha is recorded
+path: clients/larkspur                # folder inside the repo that holds this client's code
+scope:
+  include: ["**/*"]
+  exclude: ["tests/**"]
+test_command: python3 -m unittest discover -s tests -v   # run from <path>
+lane: fast                            # fast = scan + fix the top P1 root cause; full = fix everything
+fast_lane:
+  max_fixes: 1
+  min_severity: P1
+areas:                                # context that drives ranking (exposure, data lifetime)
+  - name: patient-records
+    paths: [app/notes.py, app/backup.py, app/export.py]
+    owner: records-team
+    exposure: internal
+    data_lifetime_years: 25
+  - name: prescriptions
+    paths: [app/prescriptions.py]
+    owner: pharmacy-team
+    exposure: internet
+    data_lifetime_years: 10
+  - name: identity
+    paths: [app/auth.py, web/**]
+    owner: identity-team
+    exposure: internet
+    data_lifetime_years: 1
+  - name: integrations
+    paths: [app/lab_feed.py, app/webhooks.py, docs/vendors.md]
+    owner: integrations-team
+    exposure: partner
+    data_lifetime_years: 25
+  - name: edge-and-platform
+    paths: [infra/**]
+    owner: platform-team
+    exposure: internet
+    data_lifetime_years: 0
+compliance: [HIPAA Security Rule, CNSA 2.0, NIST IR 8547]
+deadlines:                            # findings are mapped to the earliest deadline that applies
+  now: broken or exploitable today (P1/P2 classical weaknesses, secrets, TLS off)
+  "2027-01-01": CNSA 2.0 - new systems must be quantum-safe
+  "2030-12-31": NIST IR 8547 - RSA/ECC at 112-bit security deprecated
+  "2035-12-31": NIST IR 8547 - all RSA/ECC disallowed
+approvers: [security-lead, records-team]
+outputs:
+  reports_dir: larkspur-reports

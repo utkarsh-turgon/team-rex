@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: records
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: records}
+  template:
+    metadata:
+      labels: {app: records}
+    spec:
+      containers:
+        - name: records
+          image: registry.larkspur-clinics.test/records:2.3.0
+          env:
+            - name: DATABASE_URL
+              value: "postgresql://records:Lk7-Rec0rds-2019@db.internal:5432/records"
+            - name: BOOKING_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef: {name: booking, key: webhook-secret}

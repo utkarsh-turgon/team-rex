@@ -1,0 +1,31 @@
+# Client profile for the original AcmePay demo (full lane).
+profile_version: 1
+client: acmepay
+display_name: AcmePay (fictional)
+industry: payments
+repo: https://github.com/utkarsh-turgon/team-rex.git
+ref: baseline-vulnerable
+path: .
+scope:
+  include: ["**/*"]
+  exclude: ["clients/**", "tests/**"]
+test_command: python3 -m unittest discover -s tests -v
+lane: full
+fast_lane:
+  max_fixes: 1
+  min_severity: P1
+areas:
+  - {name: customer-api, paths: ["app/**"], owner: api-team, exposure: internet, data_lifetime_years: 7}
+  - {name: pki-and-signing, paths: ["pki/**", "signing/**", "kms/**"], owner: security-team, exposure: internal, data_lifetime_years: 20}
+  - {name: card-terminals, paths: ["iot/**"], owner: devices-team, exposure: field-devices, data_lifetime_years: 10}
+  - {name: edge-and-network, paths: ["infra/**"], owner: platform-team, exposure: internet, data_lifetime_years: 0}
+  - {name: vendors, paths: ["third_party/**"], owner: procurement, exposure: partner, data_lifetime_years: 0}
+compliance: [PCI DSS 4.0, CNSA 2.0, NIST IR 8547]
+deadlines:
+  now: broken or exploitable today (P1/P2 classical weaknesses, secrets, TLS off)
+  "2027-01-01": CNSA 2.0 - new systems must be quantum-safe
+  "2030-12-31": NIST IR 8547 - RSA/ECC at 112-bit security deprecated
+  "2035-12-31": NIST IR 8547 - all RSA/ECC disallowed
+approvers: [security-lead]
+outputs:
+  reports_dir: acmepay-reports

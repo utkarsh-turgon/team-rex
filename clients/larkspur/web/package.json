@@ -1,0 +1,8 @@
+{
+  "name": "larkspur-portal",
+  "version": "1.4.2",
+  "private": true,
+  "dependencies": {
+    "jsonwebtoken": "8.5.1"
+  }
+}
