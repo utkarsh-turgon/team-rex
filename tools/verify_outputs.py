@@ -22,6 +22,18 @@ else:
     if not dirs:
         sys.exit("no <client>-reports/%s in the workspace" % record)
     d = max(dirs, key=lambda x: os.path.getmtime(os.path.join(x, record)))
+
+# The run record is written at the end of a run, so it must be fresh: a run that did
+# nothing must not pass on reports left over from an earlier run.
+max_age = int(os.environ.get("VERIFY_MAX_AGE_S", "1200"))
+rec_path = os.path.join(d, record)
+if os.path.exists(rec_path):
+    import time
+    age = time.time() - os.path.getmtime(rec_path)
+    if age > max_age:
+        print("UNVERIFIED (%s):" % d)
+        print(" - %s is %d s old (limit %d s): this run did not write new outputs" % (record, age, max_age))
+        sys.exit(1)
 errors = []
 
 
