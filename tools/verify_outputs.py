@@ -1,7 +1,9 @@
 """Post-run check used by Turgon runtime.verify (exit 0 = verified).
 
-Usage (from the agent workspace root): python3 <repo>/tools/verify_outputs.py scan|fix
-Checks the most recently written <client>-reports/ folder in the workspace.
+Usage (from the agent workspace root): python3 <repo>/tools/verify_outputs.py scan|fix [client]
+Checks <client>-reports/ when a client is given (or VERIFY_CLIENT is set). Otherwise it checks the
+folder whose run record (run-record.json / remediation-run-record.json) was written most recently.
+Overwriting files does not change a folder's own mtime, so the folder mtime is never used.
 """
 import glob
 import json
@@ -9,10 +11,17 @@ import os
 import sys
 
 stage = sys.argv[1] if len(sys.argv) > 1 else "scan"
-dirs = sorted(glob.glob("*-reports"), key=os.path.getmtime)
-if not dirs:
-    sys.exit("no <client>-reports/ folder in the workspace")
-d = dirs[-1]
+client = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("VERIFY_CLIENT", "")
+record = "run-record.json" if stage == "scan" else "remediation-run-record.json"
+if client:
+    d = client + "-reports"
+    if not os.path.isdir(d):
+        sys.exit("no %s/ folder in the workspace" % d)
+else:
+    dirs = [x for x in glob.glob("*-reports") if os.path.exists(os.path.join(x, record))]
+    if not dirs:
+        sys.exit("no <client>-reports/%s in the workspace" % record)
+    d = max(dirs, key=lambda x: os.path.getmtime(os.path.join(x, record)))
 errors = []
 
 
